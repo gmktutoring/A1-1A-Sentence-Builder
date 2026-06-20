@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auténtico 1 – 1A Sentence Builder</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-dark:   #5fcf3a;
+    --green-mid:    #3ea81f;
+    --green-light:  #e8fbe2;
+    --green-accent: #4db82e;
+    --white:        #ffffff;
+    --off-white:    #f5fdf2;
+    --text-dark:    #1a3a0a;
+    --text-mid:     #2a4a15;
+    --amber:        #f0a500;
+    --amber-light:  #fff8e0;
+    --amber-text:   #a06000;
+
+    /* secondary accent — used sparingly for progress, score, achievement */
+    --gold:         #e8b923;
+    --gold-light:   #fdf3da;
+    --gold-dark:    #a8780c;
+
+    --red:          #cc3b3b;
+    --red-light:    #fdeceb;
+
+    /* refined, professional shadow system (cool dark-green tint) */
+    --shadow:       rgba(20,45,10,0.10);
+    --shadow-hover: rgba(20,45,10,0.20);
+    --shadow-lg:    0 20px 50px rgba(20,45,10,0.22);
+
+    --radius-sm:    16px;
+    --radius:       18px;
+    --radius-lg:    26px;
+
+    --font-heading: 'Trebuchet MS', 'Segoe UI', Arial, sans-serif;
+  }
+
+  body {
+    position: relative;
+    font-family: Arial, Verdana, Helvetica, sans-serif;
+    background: var(--off-white);
+    color: var(--text-dark);
+    min-height: 100vh;
+    padding: 18px 16px 48px;
+  }
+
+  /* Very subtle geometric texture (~3% opacity) — purely decorative,
+     sits behind all content and never interferes with readability */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 4L60 32L32 60L4 32Z' fill='none' stroke='%233ea81f' stroke-width='1.4'/%3E%3C/svg%3E");
+    background-size: 64px 64px;
+  }
+
+  /* ── HERO HEADER ── */
+  header {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--green-mid) 0%, var(--green-dark) 55%, var(--green-mid) 100%);
+    color: var(--white);
+    text-align: center;
+    padding: 38px 24px 32px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+  /* very low-opacity geometric overlay — professional, not distracting */
+  .hero-pattern {
+    position: absolute;
+    inset: 0;
+    opacity: 0.10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 6L74 40L40 74L6 40Z' fill='none' stroke='%23ffffff' stroke-width='1.3'/%3E%3C/svg%3E");
+    background-size: 80px 80px;
+    pointer-events: none;
+  }
+  .hero-kicker {
+    position: relative;
+    z-index: 1;
+    font-family: 'Poppins', var(--font-heading);
+    font-size: 1.56rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 8px;
+  }
+  header h1 {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 4.2vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    line-height: 1.18;
+  }
+  header p {
+    position: relative;
+    z-index: 1;
+    margin-top: 10px;
+    font-size: clamp(0.82rem, 2vw, 1rem);
+    color: var(--green-light);
+    font-weight: 400;
+  }
+
+  /* ── CONTAINER ── */
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 0;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-section {
+    margin-bottom: 18px;
+  }
+  .progress-label {
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-mid);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: var(--green-light);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px var(--shadow);
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--green-dark), var(--gold));
+    transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .stat-box {
+    background: var(--white);
+    border: 1.5px solid var(--green-light);
+    border-radius: var(--radius-sm);
+    padding: 10px 20px;
+    text-align: center;
+    box-shadow: 0 4px 14px var(--shadow);
+    min-width: 120px;
+  }
+  .stat-box--accent {
+    border-color: var(--gold-light);
+  }
+  .stat-box--accent .stat-value {
+    color: var(--gold-dark);
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--green-dark);
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1;
+  }
+
+  /* ── SENTENCE CARD ── */
+  .sentence-card {
+    background: var(--white);
+    border: 1.5px solid var(--green-light);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 22px var(--shadow);
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+
+  .instructions {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--green-dark);
+    margin-bottom: 10px;
+  }
+
+  /* ── TOGGLE ROW (Show/Hide English) ── */
+  .toggle-row {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  /* ── ENGLISH TRANSLATION PANEL ── */
+  .english-panel {
+    background: var(--green-light);
+    border: 1.5px solid var(--green-light);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 2px 10px var(--shadow);
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+  .english-panel.hidden { display: none; }
+  .english-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--green-mid);
+    margin-bottom: 6px;
+  }
+  .english-text {
+    font-family: var(--font-heading);
+    font-size: clamp(1rem, 2.6vw, 1.2rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.4;
+  }
+
+  /* ── ANSWER (DROP) AREA ── */
+  .answer-area {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 8px;
+    min-height: 56px;
+    background: var(--off-white);
+    border: 2px dashed var(--green-light);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 18px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .answer-area.has-tiles {
+    border-style: solid;
+    border-color: var(--green-light);
+  }
+  .answer-placeholder {
+    font-size: 0.85rem;
+    color: var(--text-mid);
+    font-style: italic;
+    align-self: center;
+  }
+
+  /* ── WORD BANK ── */
+  .bank-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-mid);
+    margin-bottom: 8px;
+  }
+  .word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 48px;
+  }
+
+  /* ── TILES ── */
+  .tile {
+    font-family: inherit;
+    font-size: clamp(0.82rem, 2vw, 0.95rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    background: var(--white);
+    border: 1.5px solid var(--green-dark);
+    border-radius: var(--radius-sm);
+    padding: 9px 16px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px var(--shadow);
+    transition: background 0.15s, border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    animation: tilePop 0.15s ease both;
+  }
+  @keyframes tilePop {
+    from { opacity: 0; transform: scale(0.85); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .tile:hover:not(:disabled) {
+    background: var(--green-light);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px var(--shadow-hover);
+  }
+  .tile:active:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .tile.punct {
+    padding: 9px 13px;
+    font-weight: 900;
+  }
+  .tile.in-answer {
+    background: var(--green-light);
+  }
+  .tile.correct {
+    background: #d4f5c8;
+    border-color: var(--green-dark);
+    color: var(--text-dark);
+    cursor: default;
+  }
+  .tile:disabled {
+    cursor: default;
+  }
+
+  /* ── FEEDBACK MESSAGE ── */
+  .feedback {
+    display: none;
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct {
+    background: #d4f5c8;
+    color: var(--green-mid);
+    border: 1.5px solid var(--green-dark);
+    box-shadow: 0 4px 14px var(--shadow);
+    animation: feedbackPop 0.35s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  }
+  @keyframes feedbackPop {
+    from { transform: scale(0.92); opacity: 0; }
+    to   { transform: scale(1);    opacity: 1; }
+  }
+  .feedback-check {
+    display: inline-block;
+    color: var(--gold-dark);
+    margin-right: 4px;
+  }
+  .feedback.tryagain {
+    background: var(--white);
+    border: 1.5px solid var(--red-light);
+    border-left: 6px solid var(--red);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 4px 14px var(--shadow);
+    text-align: left;
+    padding: 16px 18px;
+  }
+  .not-quite-heading {
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--red);
+    margin-bottom: 8px;
+  }
+  .not-quite-text {
+    font-size: 1rem;
+    font-weight: 400;
+    color: #000000;
+    line-height: 1.5;
+  }
+  .feedback.reveal {
+    background: var(--white);
+    border: 1.5px solid var(--green-light);
+    border-left: 6px solid var(--green-dark);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 4px 14px var(--shadow);
+    text-align: left;
+    padding: 16px 18px;
+  }
+  .model-answer-heading {
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--green-dark);
+    margin-bottom: 8px;
+  }
+  .model-answer-text {
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--text-dark);
+    line-height: 1.5;
+  }
+  .model-answer-note {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--text-mid);
+    line-height: 1.4;
+  }
+  .feedback.incomplete {
+    background: var(--green-light);
+    color: var(--text-mid);
+    border: 1.5px solid var(--green-light);
+  }
+  .feedback strong { color: var(--text-dark); }
+
+  /* ── BUTTON ROW ── */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    padding: 10px 24px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--green-dark);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.1s, box-shadow 0.15s;
+    outline-offset: 3px;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow-hover); }
+  .btn:focus-visible { outline: 3px solid var(--green-accent); }
+  .btn:disabled { opacity: 0.45; cursor: default; transform: none; box-shadow: none; }
+  .btn-primary   { background: var(--green-dark); color: var(--white); }
+  .btn-primary:hover:not(:disabled) { background: var(--green-mid); }
+  .btn-secondary { background: var(--white); color: var(--green-dark); }
+  .btn-secondary:hover:not(:disabled) { background: var(--green-light); }
+
+  /* ── COMPLETION MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.48);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.visible { display: flex; }
+
+  .modal {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 40px 36px 32px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.22);
+    animation: modalPop 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes modalPop {
+    from { transform: scale(0.8); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  .modal-emoji  { font-size: 3rem; margin-bottom: 10px; }
+  .modal-title  {
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--gold-dark);
+    margin-bottom: 6px;
+  }
+  .modal-subtitle { font-size: 1rem; color: var(--text-mid); margin-bottom: 24px; line-height: 1.5; }
+
+  .modal-stats {
+    background: var(--gold-light);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+  }
+  .modal-stat-label {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--gold-dark); margin-bottom: 4px;
+  }
+  .modal-stat-value { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: var(--gold-dark); }
+
+  .modal-btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .no-select { user-select: none; }
+</style>
+</head>
+<body>
+
+<header role="banner">
+  <div class="hero-pattern" aria-hidden="true"></div>
+  <div class="hero-kicker">Auténtico 1 &middot; Capítulo 1A</div>
+  <h1>Sentence Builder</h1>
+  <p>Click the tiles in order to build each Spanish sentence</p>
+  <p>You have 3 attempts per question</p>
+</header>
+
+<main class="container" role="main">
+
+  <div class="stats-bar" role="region" aria-label="Activity progress">
+    <div class="stat-box">
+      <div class="stat-label">Sentence</div>
+      <div class="stat-value" id="stat-sentence">1 / 20</div>
+    </div>
+    <div class="stat-box stat-box--accent">
+      <div class="stat-label">Score</div>
+      <div class="stat-value" id="stat-score">0 / 20</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Attempts Remaining</div>
+      <div class="stat-value" id="stat-attempts">3</div>
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-label" id="progress-label">Sentence 1 of 20</div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <div class="toggle-row">
+    <button class="btn btn-secondary" id="btn-toggle-english">Hide English</button>
+  </div>
+
+  <div class="sentence-card">
+    <div class="instructions">Build the sentence</div>
+
+    <div class="english-panel" id="english-panel">
+      <div class="english-label">English:</div>
+      <div class="english-text" id="english-text"></div>
+    </div>
+
+    <div class="answer-area no-select" id="answer-area">
+      <span class="answer-placeholder" id="answer-placeholder">Click tiles below to start building&hellip;</span>
+    </div>
+
+    <div class="bank-label">Word Bank: Click a tile to add.</div>
+    <div class="word-bank no-select" id="word-bank"></div>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary"   id="btn-check">Check Answer</button>
+    <button class="btn btn-secondary" id="btn-tryagain">↺ Try Again</button>
+    <button class="btn btn-secondary" id="btn-next" disabled>Next Sentence →</button>
+  </div>
+
+</main>
+
+<!-- COMPLETION MODAL -->
+<div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-emoji" aria-hidden="true">🎉</div>
+    <div class="modal-title" id="modal-title">¡Excelente!</div>
+    <div class="modal-subtitle">You completed the sentence builder</div>
+    <div class="modal-stats">
+      <div class="modal-stat">
+        <div class="modal-stat-label">Final Score</div>
+        <div class="modal-stat-value" id="modal-score">0 / 20</div>
+      </div>
+    </div>
+    <div class="modal-btn-row">
+      <button class="btn btn-primary" id="modal-restart">↺ Start Over</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ──────────────────────────────────────────────────────────
+   SENTENCE DATA
+   Each sentence has:
+     tiles    -> the words/phrases/punctuation marks students
+                 must arrange (these get scrambled on screen)
+     accepted -> one or more correct full-sentence strings.
+                 Tokens are joined with a single space, so
+                 punctuation marks (¿ , ?) must appear as their
+                 own entries in "tiles" wherever they matter.
+     english  -> a concise English translation shown in the
+                 English panel (display-only, not used for checking)
+   ────────────────────────────────────────────────────────── */
+const SENTENCES = [
+  { tiles: ["Me", "gusta", "mucho", "nadar"],
+    accepted: ["Me gusta mucho nadar"],
+    english: "I like to swim a lot" },
+
+  { tiles: ["No", "me", "gusta", "correr"],
+    accepted: ["No me gusta correr"],
+    english: "I don't like to run" },
+
+  { tiles: ["Me", "gusta", "más", "cantar"],
+    accepted: ["Me gusta más cantar"],
+    english: "I prefer to sing" },
+
+  { tiles: ["¿", "Te", "gusta", "bailar", "?"],
+    accepted: ["¿ Te gusta bailar ?"],
+    english: "Do you like to dance?" },
+
+  { tiles: ["¿", "Qué", "te", "gusta", "hacer", "?"],
+    accepted: ["¿ Qué te gusta hacer ?"],
+    english: "What do you like to do?" },
+
+  { tiles: ["Me", "gusta", "dibujar", "y", "escribir cuentos"],
+    accepted: ["Me gusta dibujar y escribir cuentos",
+               "Me gusta escribir cuentos y dibujar"],
+    english: "I like to draw and write stories" },
+
+  { tiles: ["No", "me", "gusta", "nada", "esquiar"],
+    accepted: ["No me gusta nada esquiar"],
+    english: "I don't like to ski at all" },
+
+  { tiles: ["Me", "gusta", "escuchar música", "también"],
+    accepted: ["También me gusta escuchar música",
+               "Me gusta escuchar música también"],
+    english: "I like listening to music too" },
+
+  { tiles: ["¿", "Te", "gusta", "jugar videojuegos", "?"],
+    accepted: ["¿ Te gusta jugar videojuegos ?"],
+    english: "Do you like to play video games?" },
+
+  { tiles: ["Me", "gusta", "montar en bicicleta", "y", "nadar"],
+    accepted: ["Me gusta montar en bicicleta y nadar",
+               "Me gusta nadar y montar en bicicleta"],
+    english: "I like to ride a bicycle and swim" },
+
+  { tiles: ["No", "me", "gusta", "trabajar", "tampoco"],
+    accepted: ["No me gusta trabajar tampoco"],
+    english: "I don't like to work either" },
+
+  { tiles: ["Pues", ",", "me", "gusta", "leer revistas"],
+    accepted: ["Pues , me gusta leer revistas"],
+    english: "Well, I like to read magazines" },
+
+  { tiles: ["Me", "gusta", "hablar por teléfono", "y", "usar la computadora"],
+    accepted: ["Me gusta hablar por teléfono y usar la computadora",
+               "Me gusta usar la computadora y hablar por teléfono"],
+    english: "I like to talk on the phone and use the computer" },
+
+  { tiles: ["¿", "Qué", "te", "gusta", "más", "?"],
+    accepted: ["¿ Qué te gusta más ?"],
+    english: "What do you prefer?" },
+
+  { tiles: ["Me", "gusta", "pasar tiempo con amigos"],
+    accepted: ["Me gusta pasar tiempo con amigos"],
+    english: "I like to spend time with friends" },
+
+  { tiles: ["¿", "Qué", "te", "gusta", "más", ",", "cantar", "o", "bailar", "?"],
+    accepted: ["¿ Qué te gusta más , cantar o bailar ?",
+               "¿ Qué te gusta más , bailar o cantar ?"],
+    english: "What do you prefer, singing or dancing?" },
+
+  // "ni...ni" tiles: each "ni" is its own tile and must stay directly
+  // before the activity that follows it, so only swapping the two
+  // ni+activity pairs as whole units is accepted — not splitting them.
+  { tiles: ["No", "me", "gusta", "ni", "correr", "ni", "nadar"],
+    accepted: ["No me gusta ni correr ni nadar",
+               "No me gusta ni nadar ni correr"],
+    english: "I don't like either running or swimming" },
+
+  { tiles: ["¿", "Te", "gusta", "leer revistas", "y", "escuchar música", "?"],
+    accepted: ["¿ Te gusta leer revistas y escuchar música ?",
+               "¿ Te gusta escuchar música y leer revistas ?"],
+    english: "Do you like reading magazines and listening to music?" },
+
+  { tiles: ["Me", "gusta", "dibujar", "y", "escribir cuentos"],
+    accepted: ["Me gusta dibujar y escribir cuentos",
+               "Me gusta escribir cuentos y dibujar"],
+    english: "I like to draw and write stories" },
+
+  { tiles: ["¿", "Te", "gusta", "montar en bicicleta", "y", "jugar videojuegos", "?"],
+    accepted: ["¿ Te gusta montar en bicicleta y jugar videojuegos ?",
+               "¿ Te gusta jugar videojuegos y montar en bicicleta ?"],
+    english: "Do you like riding a bicycle and playing video games?" }
+];
+
+/* ── STATE ── */
+const MAX_ATTEMPTS = 3;     // attempts allowed per sentence
+let currentIndex   = 0;     // which sentence we're on (0-19)
+let score          = 0;     // number correct so far
+let tileObjs       = [];    // {id, text} for the current sentence's tiles
+let bankOrder      = [];    // ids currently sitting in the word bank
+let answerOrder     = [];    // ids currently placed in the answer area, in order
+let locked         = false; // true once the current sentence is correct or out of attempts
+let showEnglish    = true;  // English panel visibility; persists across sentences
+let attemptsRemaining = MAX_ATTEMPTS; // attempts left on the current sentence
+
+/* ── ELEMENT REFERENCES ── */
+const answerArea        = document.getElementById('answer-area');
+const answerPlaceholder = document.getElementById('answer-placeholder');
+const wordBank          = document.getElementById('word-bank');
+const feedbackEl        = document.getElementById('feedback');
+const statSentence      = document.getElementById('stat-sentence');
+const statScore         = document.getElementById('stat-score');
+const statAttempts      = document.getElementById('stat-attempts');
+const btnCheck          = document.getElementById('btn-check');
+const btnTryAgain       = document.getElementById('btn-tryagain');
+const btnNext           = document.getElementById('btn-next');
+const modal             = document.getElementById('modal');
+const progressFill      = document.getElementById('progress-fill');
+const progressLabel     = document.getElementById('progress-label');
+const englishPanel      = document.getElementById('english-panel');
+const englishTextEl     = document.getElementById('english-text');
+const btnToggleEnglish  = document.getElementById('btn-toggle-english');
+
+/* ── FISHER-YATES SHUFFLE ── */
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ── LOAD A SENTENCE BY INDEX ── */
+function loadSentence(index) {
+  const sentence = SENTENCES[index];
+
+  // Build tile objects with stable ids (their original position)
+  tileObjs = sentence.tiles.map((text, id) => ({ id, text }));
+
+  // Scramble the word bank order every time a sentence loads
+  bankOrder  = shuffle(tileObjs.map(t => t.id));
+  answerOrder = [];
+  locked     = false;
+  attemptsRemaining = MAX_ATTEMPTS;
+
+  // Reset feedback and buttons for the new sentence
+  hideFeedback();
+  btnCheck.disabled    = false;
+  btnTryAgain.disabled = false;
+  btnNext.disabled     = true;
+
+  updateStats();
+  updateProgress();
+  updateEnglishPanel();
+  render();
+}
+
+/* ── UPDATE THE PROGRESS BAR ──
+   Fills based on how many sentences have already been passed
+   (currentIndex), so it animates smoothly toward 100% as the
+   student advances. The CSS transition on .progress-fill does
+   the actual animating; this just sets the target width. */
+function updateProgress() {
+  const total   = SENTENCES.length;
+  const percent = Math.round((currentIndex / total) * 100);
+  progressFill.style.width = percent + '%';
+  progressLabel.textContent = `Sentence ${currentIndex + 1} of ${total}`;
+}
+
+/* ── RENDER BOTH THE ANSWER AREA AND THE WORD BANK ── */
+function render() {
+  // ANSWER AREA
+  answerArea.innerHTML = '';
+  if (answerOrder.length === 0) {
+    answerArea.classList.remove('has-tiles');
+    answerArea.appendChild(answerPlaceholder);
+  } else {
+    answerArea.classList.add('has-tiles');
+    answerOrder.forEach(id => {
+      answerArea.appendChild(makeTileEl(id, true));
+    });
+  }
+
+  // WORD BANK
+  wordBank.innerHTML = '';
+  bankOrder.forEach(id => {
+    wordBank.appendChild(makeTileEl(id, false));
+  });
+}
+
+/* ── CREATE A SINGLE TILE BUTTON ── */
+function makeTileEl(id, isInAnswer) {
+  const tileData = tileObjs[id];
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'tile' + (isInAnswer ? ' in-answer' : '');
+  if (['¿', '?', ','].includes(tileData.text)) {
+    btn.classList.add('punct');
+  }
+  btn.textContent = tileData.text;
+  btn.disabled = locked;
+
+  btn.addEventListener('click', () => {
+    if (locked) return;
+    if (isInAnswer) {
+      moveToBank(id);
+    } else {
+      moveToAnswer(id);
+    }
+  });
+
+  return btn;
+}
+
+/* ── MOVE A TILE FROM BANK TO ANSWER AREA ── */
+function moveToAnswer(id) {
+  bankOrder  = bankOrder.filter(x => x !== id);
+  answerOrder.push(id);
+  hideFeedback();
+  render();
+}
+
+/* ── MOVE A TILE FROM ANSWER AREA BACK TO THE BANK ── */
+function moveToBank(id) {
+  answerOrder = answerOrder.filter(x => x !== id);
+  bankOrder.push(id);
+  hideFeedback();
+  render();
+}
+
+/* ── CHECK ANSWER BUTTON ── */
+btnCheck.addEventListener('click', () => {
+  if (locked) return;
+
+  // Make sure every tile has been placed before checking
+  if (answerOrder.length !== tileObjs.length) {
+    showFeedback('incomplete', 'Use all the tiles to build the sentence');
+    return;
+  }
+
+  const current = answerOrder.map(id => tileObjs[id].text).join(' ');
+  const sentence = SENTENCES[currentIndex];
+
+  // Compare case-insensitively so the position of a word in the
+  // sentence (start vs. middle) never causes a false "wrong" result
+  const isCorrect = sentence.accepted.some(
+    a => a.toLowerCase() === current.toLowerCase()
+  );
+
+  if (isCorrect) {
+    score++;
+    locked = true;
+    updateStats();
+    showFeedback('correct', '<span class="feedback-check">&#10003;</span> ¡Correcto!');
+    // Mark all answer tiles green and lock them in place
+    document.querySelectorAll('#answer-area .tile').forEach(t => {
+      t.classList.add('correct');
+      t.disabled = true;
+    });
+    document.querySelectorAll('#word-bank .tile').forEach(t => t.disabled = true);
+    btnCheck.disabled    = true;
+    btnTryAgain.disabled = true;
+    btnNext.disabled     = false;
+    return;
+  }
+
+  // Incorrect — use up one attempt
+  attemptsRemaining--;
+  updateStats();
+
+  if (attemptsRemaining <= 0) {
+    // Out of attempts: reveal the correct answer and let the student continue
+    locked = true;
+    const correctText = sentence.accepted.join(' &nbsp;or&nbsp; ');
+    showFeedback('reveal',
+      `<div class="model-answer-heading">&#10003; Model Answer</div>` +
+      `<div class="model-answer-text"><strong>${correctText}</strong></div>` +
+      `<div class="model-answer-note">Take a moment to study this pattern before moving on</div>`
+    );
+    document.querySelectorAll('#answer-area .tile, #word-bank .tile').forEach(t => t.disabled = true);
+    btnCheck.disabled    = true;
+    btnTryAgain.disabled = true;
+    btnNext.disabled     = false;
+  } else {
+    showFeedback('tryagain',
+      `<div class="not-quite-heading">&#10007; Not Quite</div>` +
+      `<div class="not-quite-text">${attemptsRemaining} attempt${attemptsRemaining === 1 ? '' : 's'} remaining &mdash; try rearranging the tiles</div>`
+    );
+  }
+});
+
+/* ── TRY AGAIN BUTTON: clears the answer area and re-scrambles the bank ── */
+btnTryAgain.addEventListener('click', () => {
+  if (locked) return;
+  bankOrder  = shuffle(tileObjs.map(t => t.id));
+  answerOrder = [];
+  hideFeedback();
+  render();
+});
+
+/* ── NEXT SENTENCE BUTTON ── */
+btnNext.addEventListener('click', () => {
+  currentIndex++;
+  if (currentIndex >= SENTENCES.length) {
+    showCompletion();
+  } else {
+    loadSentence(currentIndex);
+  }
+});
+
+/* ── FEEDBACK HELPERS ── */
+function showFeedback(type, html) {
+  feedbackEl.className = `feedback show ${type}`;
+  feedbackEl.innerHTML = html;
+}
+function hideFeedback() {
+  feedbackEl.className = 'feedback';
+  feedbackEl.textContent = '';
+}
+
+/* ── STATS ── */
+function updateStats() {
+  statSentence.textContent = `${currentIndex + 1} / ${SENTENCES.length}`;
+  statScore.textContent    = `${score} / ${SENTENCES.length}`;
+  statAttempts.textContent = attemptsRemaining;
+}
+
+/* ── ENGLISH TRANSLATION PANEL ──
+   Updates the displayed translation for the current sentence and
+   applies the current show/hide state. Toggling visibility never
+   touches score, tiles, or answer-checking — it's purely cosmetic. */
+function updateEnglishPanel() {
+  englishTextEl.textContent = SENTENCES[currentIndex].english;
+  englishPanel.classList.toggle('hidden', !showEnglish);
+  btnToggleEnglish.textContent = showEnglish ? 'Hide English' : 'Show English';
+}
+
+btnToggleEnglish.addEventListener('click', () => {
+  showEnglish = !showEnglish;
+  updateEnglishPanel();
+});
+
+/* ── COMPLETION MODAL ── */
+function showCompletion() {
+  document.getElementById('modal-score').textContent = `${score} / ${SENTENCES.length}`;
+  progressFill.style.width = '100%';
+  progressLabel.textContent = `All ${SENTENCES.length} sentences complete`;
+  modal.classList.add('visible');
+}
+function hideCompletion() {
+  modal.classList.remove('visible');
+}
+
+document.getElementById('modal-restart').addEventListener('click', () => {
+  hideCompletion();
+  currentIndex = 0;
+  score        = 0;
+  loadSentence(currentIndex);
+});
+
+/* ── START THE ACTIVITY ── */
+loadSentence(currentIndex);
+</script>
+
+<footer style="max-width:720px;margin:32px auto 0;padding:14px 16px 0;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:0.68rem;line-height:1.5;color:#8a9a82;border-top:1px solid #e8fbe2;">
+  &copy; 2026 GMKTutoring. All Rights Reserved.<br>
+  <strong>Single Teacher License</strong><br>
+  This resource is licensed for use by one teacher. Students of the purchasing teacher may access and use this resource for classroom instruction.<br>
+  Sharing, redistribution, resale, posting online, or providing access to non-enrolled students is prohibited.
+</footer>
+</body>
+</html>
